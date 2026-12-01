@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#7e6bc4">
+<meta name="kg-version" content="3">
 <title>ركن الأطفال - تعلّم والعب</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -182,15 +183,33 @@ svg .m{transform-box:view-box}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 var S={};
-try{S=JSON.parse(localStorage.getItem("kg1"))||{}}catch(e){S={}}
-S.stars=S.stars||0;S.unlock=S.unlock||{};S.mute=!!S.mute;
+(function(){
+  var o=null;
+  try{o=JSON.parse(localStorage.getItem("kg1"))}catch(e){o=null}
+  if(!o||typeof o!=="object"||Array.isArray(o))o={};
+  function num(v){var n=(typeof v==="string"&&/^\d+$/.test(v))?+v:v;return(typeof n==="number"&&isFinite(n)&&n>=0)?Math.floor(n):0}
+  S=o;
+  S.stars=num(S.stars);S.medals=num(S.medals);S.streak=num(S.streak);S.gifts=num(S.gifts);
+  if(!S.unlock||typeof S.unlock!=="object"||Array.isArray(S.unlock))S.unlock={};
+  var uu={};for(var k in S.unlock){var uv=num(S.unlock[k]);if(uv>0)uu[k]=Math.min(2,uv)}
+  S.unlock=uu;
+  if(!Array.isArray(S.stk))S.stk=[];
+  S.stk=S.stk.filter(function(x){return typeof x==="number"&&isFinite(x)&&x>=0&&x<100&&Math.floor(x)===x});
+  S.lastDay=(typeof S.lastDay==="string")?S.lastDay:"";
+  if(typeof S.voice!=="string")delete S.voice;
+  S.mute=!!S.mute;
+})();
 function save(){try{localStorage.setItem("kg1",JSON.stringify(S))}catch(e){}}
+/* medal/sticker/motion constants must exist before the first showStars() call */
+var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+var MEDAL=[["🥉","برونزية"],["🥈","فضية"],["🥇","ذهبية"]];
+var STK=["🦄","🐘","🦁","🐯","🚀","🌈","🦋","🐬","🏆","🌟","🐝","🎈","🍉","🐢","🦖","🎨","🕌","🌙","🐪","🎁","🐰","🦊","🐼","🍓"];
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function rnd(n){return Math.floor(Math.random()*n)}
 var DG="٠١٢٣٤٥٦٧٨٩";
 function ar(n){return String(n).replace(/\d/g,function(d){return DG[d]})}
 function addStars(n){S.stars+=n;save();flyStar();showStars();checkMedals()}
-function showStars(){$("#stars").textContent=(S.medals?MEDAL[(S.medals-1)%3][0]+" ":"")+"⭐ "+ar(S.stars)}
+function showStars(){var m=(S.medals>0&&MEDAL)?MEDAL[(S.medals-1)%3][0]+" ":"";$("#stars").textContent=m+"⭐ "+ar(S.stars)}
 
 /* ---------- sound ---------- */
 var hasTTS=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
@@ -339,10 +358,7 @@ document.querySelectorAll(".tile").forEach(function(b){b.onclick=function(){sfx.
 showStars();
 
 /* ---------- motivation: medals, mascot, stickers, streak ---------- */
-S.stk=S.stk||[];S.medals=S.medals||0;S.streak=S.streak||0;S.lastDay=S.lastDay||"";S.gifts=S.gifts||0;
-var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-var MEDAL=[["🥉","برونزية"],["🥈","فضية"],["🥇","ذهبية"]];
-var STK=["🦄","🐘","🦁","🐯","🚀","🌈","🦋","🐬","🏆","🌟","🐝","🎈","🍉","🐢","🦖","🎨","🕌","🌙","🐪","🎁","🐰","🦊","🐼","🍓"];
+/* state defaults + RM/MEDAL/STK are defined at the top, before the first showStars() */
 function giveSticker(){for(var i=0;i<STK.length;i++){if(S.stk.indexOf(i)<0){S.stk.push(i);save();return i}}return -1}
 function masSVG(){
   return '<svg viewBox="0 0 120 150" aria-hidden="true">'+
