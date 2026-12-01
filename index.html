@@ -134,7 +134,9 @@ function showStars(){$("#stars").textContent="⭐ "+ar(S.stars)}
 /* ---------- sound ---------- */
 var hasTTS=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
 var voices=[];
-if(hasTTS){try{voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){voices=speechSynthesis.getVoices()}}catch(e){hasTTS=false}}
+function refreshVoices(){try{var v=speechSynthesis.getVoices();if(v&&v.length)voices=v}catch(e){}return voices}
+if(hasTTS){try{refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",refreshVoices);var vt=0,vi=setInterval(function(){refreshVoices();if(voices.length||++vt>20)clearInterval(vi)},500)}catch(e){hasTTS=false}}
+function whenVoices(cb,n){refreshVoices();if(arVoices().length||(n||0)>=10){cb();return}setTimeout(function(){whenVoices(cb,(n||0)+1)},400)}
 var warned=false;
 function arVoices(){var r=[];for(var i=0;i<voices.length;i++){if(voices[i].lang.toLowerCase().replace("_","-").indexOf("ar")===0)r.push(voices[i])}return r}
 function vScore(v,lang){var n=(v.name||"").toLowerCase(),l=v.lang.replace("_","-"),sc=0;
@@ -158,7 +160,7 @@ function speak(t,lang,cb){
   try{
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(t);u.lang=lang;
-    var v=pickVoice(lang);if(v)u.voice=v;
+    refreshVoices();var v=pickVoice(lang);if(v)u.voice=v;
     else if(voices.length&&!warned&&lang.indexOf("ar")===0){warned=true;toast("جهازك مفيهوش صوت عربي، بس اللعبة شغالة")}
     u.rate=0.8;u.pitch=1;
     if(cb){var done=false;var f=function(){if(!done){done=true;cb()}};u.onend=f;u.onerror=f;setTimeout(f,Math.max(4000,t.length*130))}
@@ -242,12 +244,16 @@ $("#back").onclick=function(){go("home")};
 $("#mute").onclick=function(){S.mute=!S.mute;save();stopSpeech();$("#mute").textContent=S.mute?"🔇":"🔊"};
 
 $("#vsel").onclick=function(){
-  var c=arVoices();
-  if(!c.length){toast("مفيش أصوات عربي على الجهاز. نزّل صوت عربي من إعدادات Google TTS");return}
-  var cur=-1;for(var i=0;i<c.length;i++){if(c[i].name===S.voice)cur=i}
-  var nx=(cur+1)%c.length;S.voice=c[nx].name;save();
-  toast("الصوت "+(nx+1)+" من "+c.length+": "+c[nx].name);
-  speak("بسم الله الرحمن الرحيم","ar-EG");
+  toast("بدوّر على الأصوات...");
+  whenVoices(function(){
+    var c=arVoices();
+    if(!voices.length){toast("الجهاز لسه مجهزش الأصوات. استنى ثانيتين وجرب تاني");return}
+    if(!c.length){toast("مفيش صوت عربي على الجهاز. نزّل صوت عربي من إعدادات Google TTS");return}
+    var cur=-1;for(var i=0;i<c.length;i++){if(c[i].name===S.voice)cur=i}
+    var nx=(cur+1)%c.length;S.voice=c[nx].name;save();
+    toast("الصوت "+(nx+1)+" من "+c.length+": "+c[nx].name);
+    speak("بسم الله الرحمن الرحيم","ar-EG");
+  });
 };
 $("#mute").textContent=S.mute?"🔇":"🔊";
 var TL=[["letters","🔤","الحروف","#e0708f"],["color","🎨","التلوين","#ee9a55"],["balloon","🎈","فرقعة البالونات","#5aa9e6"],["quiz","🕌","أسئلة دينية","#5db37e"],["memory","🧠","الذاكرة","#a77bc9"],["numbers","🔢","الأرقام والعد","#4fae9f"],["animals","🐮","أصوات الحيوانات","#d9a63a"],["stories","📖","قصص دينية","#7b8bd6"],["board","✏️","سبورة حرة","#e98aa5"]];
