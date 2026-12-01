@@ -235,10 +235,12 @@ function lvlBar(game,cur){
 }
 function bindLvl(el,fn){var b=el.querySelectorAll(".lb");for(var i=0;i<b.length;i++)b[i].onclick=function(){fn(+this.getAttribute("data-i"))}}
 function unlockNext(game,l){if(l<2&&(S.unlock[game]||0)<=l){S.unlock[game]=l+1;save();return true}return false}
-function finishRound(game,l,title,restart){
+function finishRound(game,l,title,msg,again){
   addStars(5);
-  var un=unlockNext(game,l);
-  celebrate(title,(un?"فتحت مستوى جديد! 🔓 ":"")+"خدت ٥ نجوم ⭐","كمّل",restart);
+  var un=unlockNext(game,l),nx=l<2,st={quiz:quizStart,memory:memStart,numbers:numStart}[game];
+  celebrate(title,(msg||"")+(un?"فتحت مستوى جديد! 🔓 ":"")+"خدت ٥ نجوم ⭐",nx?"المستوى التالي ▶":"العب تاني",function(){
+    if(nx&&st)st(l+1);else if(again)again();
+  });
 }
 
 /* ---------- navigation ---------- */
@@ -371,7 +373,7 @@ function renderBalloon(){
       if(Math.pow((x-b.x)/(b.r*1.2),2)+Math.pow((y-b.y)/(b.r*1.45),2)<=1){
         B.list.splice(i,1);sfx.pop();confetti(16,e.clientX,e.clientY);B.cnt++;$("#bs").textContent=ar(B.cnt);
         if(B.cnt%10===0){addStars(1);praise()}
-        if(B.cnt===15&&unlockNext("balloon",B.lvl)){toast("🔓 فتحت مستوى جديد!");setTimeout(function(){renderBalloon()},900)}
+        if(B.cnt===15&&unlockNext("balloon",B.lvl)){toast("🔓 فتحت مستوى جديد!");setTimeout(function(){B.lvl=Math.min(2,B.lvl+1);B.cnt=0;renderBalloon()},900)}
         break}}
   };
   B.raf=requestAnimationFrame(balLoop);
