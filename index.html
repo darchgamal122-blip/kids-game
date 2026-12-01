@@ -14,7 +14,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#7e6bc4;color:#fff;box-shadow:0 2px 8px #0003}
 #top h1{flex:1;margin:0;font-size:20px;text-align:center}
 .hb{background:#ffffff30;color:#fff;border-radius:14px;min-width:44px;height:44px;font-size:22px}
-#stars{background:#ffd23f;color:#5a3b00;border-radius:14px;padding:0 10px;height:44px;line-height:44px;font-weight:700;white-space:nowrap}
+#stars{background:#f5d56b;color:#5a3b00;border-radius:14px;padding:0 10px;height:44px;line-height:44px;font-weight:700;white-space:nowrap}
 .scr{padding:12px;max-width:640px;margin:0 auto;padding-bottom:40px}
 #s-letters{padding-bottom:240px}
 .hello{text-align:center;font-size:20px;margin:6px 0 12px;font-weight:700}
@@ -230,7 +230,7 @@ function go(n){
 $("#back").onclick=function(){go("home")};
 $("#mute").onclick=function(){S.mute=!S.mute;save();stopSpeech();$("#mute").textContent=S.mute?"🔇":"🔊"};
 $("#mute").textContent=S.mute?"🔇":"🔊";
-var TL=[["letters","🔤","الحروف","#e91e63"],["color","🎨","التلوين","#ff9800"],["balloon","🎈","فرقعة البالونات","#039be5"],["quiz","🕌","أسئلة دينية","#5db37e"],["memory","🧠","الذاكرة","#8e24aa"],["numbers","🔢","الأرقام والعد","#00897b"],["animals","🐮","أصوات الحيوانات","#f9a825"],["stories","📖","قصص قصيرة","#5c6bc0"],["board","✏️","سبورة حرة","#ec407a"]];
+var TL=[["letters","🔤","الحروف","#e0708f"],["color","🎨","التلوين","#ee9a55"],["balloon","🎈","فرقعة البالونات","#5aa9e6"],["quiz","🕌","أسئلة دينية","#5db37e"],["memory","🧠","الذاكرة","#a77bc9"],["numbers","🔢","الأرقام والعد","#4fae9f"],["animals","🐮","أصوات الحيوانات","#d9a63a"],["stories","📖","قصص دينية","#7b8bd6"],["board","✏️","سبورة حرة","#e98aa5"]];
 $("#tiles").innerHTML=TL.map(function(t,i){return '<button class="tile'+(i===8?' w':'')+'" style="background:'+t[3]+'" data-g="'+t[0]+'"><b>'+t[1]+'</b>'+t[2]+'</button>'}).join("");
 document.querySelectorAll(".tile").forEach(function(b){b.onclick=function(){sfx.flip();go(this.getAttribute("data-g"))}});
 showStars();
@@ -238,7 +238,7 @@ showStars();
 /* ---------- 1. letters ---------- */
 var AL=[["أ","ألف","أرنب","🐰"],["ب","باء","بطة","🦆"],["ت","تاء","تفاحة","🍎"],["ث","ثاء","ثعلب","🦊"],["ج","جيم","جمل","🐪"],["ح","حاء","حصان","🐴"],["خ","خاء","خروف","🐑"],["د","دال","دب","🐻"],["ذ","ذال","ذرة","🌽"],["ر","راء","رمّان","🍎"],["ز","زاي","زرافة","🦒"],["س","سين","سمكة","🐟"],["ش","شين","شمس","☀️"],["ص","صاد","صاروخ","🚀"],["ض","ضاد","ضفدع","🐸"],["ط","طاء","طائرة","✈️"],["ظ","ظاء","ظرف","✉️"],["ع","عين","عنب","🍇"],["غ","غين","غيمة","☁️"],["ف","فاء","فيل","🐘"],["ق","قاف","قمر","🌙"],["ك","كاف","كتاب","📚"],["ل","لام","ليمون","🍋"],["م","ميم","موزة","🍌"],["ن","نون","نحلة","🐝"],["ه","هاء","هدية","🎁"],["و","واو","وردة","🌹"],["ي","ياء","يد","✋"]];
 var EN=[["Apple","🍎"],["Ball","⚽"],["Cat","🐱"],["Dog","🐶"],["Egg","🥚"],["Fish","🐟"],["Grapes","🍇"],["Hat","🎩"],["Ice cream","🍦"],["Juice","🧃"],["Kite","🪁"],["Lion","🦁"],["Moon","🌙"],["Nose","👃"],["Orange","🍊"],["Pizza","🍕"],["Queen","👑"],["Rabbit","🐰"],["Sun","☀️"],["Tree","🌳"],["Umbrella","☂️"],["Violin","🎻"],["Watch","⌚"],["Xylophone","🎹"],["Yellow","🟡"],["Zebra","🦓"]];
-var LC=["#e91e63","#ee8a63","#fbc02d","#5db37e","#039be5","#8e24aa","#00897b"];
+var LC=["#e0708f","#ee8a63","#d9a63a","#5db37e","#5aa9e6","#a77bc9","#4fae9f"];
 var lmode="ar";
 function renderLetters(){
   var h='<div class="tabs"><button class="tab'+(lmode==="ar"?' on':'')+'" data-m="ar">حروف عربي (٢٨)</button><button class="tab'+(lmode==="en"?' on':'')+'" data-m="en">English (26)</button></div><div class="lgrid'+(lmode==="en"?' en':'')+'">';
@@ -291,7 +291,7 @@ var DR={
 };
 var GR=[["a","حيوانات",["cat","lion","fish"]],["n","طبيعة",["tree","sun","flower"]],["s","أشكال",["star","heart","house"]]];
 var PAL=["#e5645f","#f29a4a","#f2d44f","#6bb86f","#4f9ee0","#9b6fc2","#e8789f","#9a7050","#4cc0cc","#a3a3a3"];
-var cg=0,cd="cat",cc="#f44336";
+var cg=0,cd="cat",cc="#e5645f";
 function renderColor(){
   var g=GR[cg],h='<div class="tabs">';
   GR.forEach(function(x,i){h+='<button class="tab'+(i===cg?' on':'')+'" data-g="'+i+'">'+x[1]+'</button>'});
